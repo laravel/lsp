@@ -129,10 +129,13 @@ class ScriptRunner
 
     /**
      * Write the script to a file inside the project.
+     *
+     * The script lives in storage/framework/cache, which Laravel's default
+     * .gitignore already excludes, so it never shows up as an untracked file.
      */
     protected function write(string $code): ?string
     {
-        $script = 'storage/framework/lsp-' . bin2hex(random_bytes(8)) . '.php';
+        $script = 'storage/framework/cache/lsp-' . bin2hex(random_bytes(8)) . '.php';
         $path = $this->path . '/' . $script;
         $directory = dirname($path);
 
