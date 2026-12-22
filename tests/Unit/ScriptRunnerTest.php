@@ -119,6 +119,22 @@ test('the bootstrap resolves the project inside the PHP environment', function (
     }
 });
 
+test('the script is written to the git-ignored cache directory and removed afterwards', function () {
+    $root = scriptRunnerProject('cache-directory');
+
+    try {
+        $script = scriptRunnerFor($root)->json(
+            'echo json_encode(str_replace(DIRECTORY_SEPARATOR, "/", substr(realpath(__FILE__), strlen(realpath(getcwd())) + 1)));'
+        );
+
+        expect($script)->toStartWith('storage/framework/cache/lsp-')
+            ->and(file_exists($root . '/' . $script))->toBeFalse()
+            ->and(glob($root . '/storage/framework/lsp-*.php'))->toBe([]);
+    } finally {
+        scriptRunnerCleanup($root);
+    }
+});
+
 test('the bootstrap is empty when the project cannot be booted without artisan', function () {
     $root = sys_get_temp_dir() . '/lsp-runner-' . getmypid() . '-bare';
 
