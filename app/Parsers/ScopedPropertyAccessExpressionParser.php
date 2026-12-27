@@ -6,6 +6,7 @@ use App\Contexts\AbstractContext;
 use App\Contexts\Argument;
 use App\Contexts\ArrayItem;
 use App\Contexts\AssignmentValue;
+use App\Contexts\Binary;
 use App\Contexts\MethodCall;
 use Microsoft\PhpParser\Node\Expression\MemberAccessExpression;
 use Microsoft\PhpParser\Node\Expression\ScopedPropertyAccessExpression;
@@ -65,6 +66,7 @@ class ScopedPropertyAccessExpressionParser extends AbstractParser
             $this->context instanceof Argument
             || $this->context instanceof AssignmentValue
             || $this->context instanceof ArrayItem
+            || $this->context instanceof Binary
         ) {
             return new MethodCall;
         }

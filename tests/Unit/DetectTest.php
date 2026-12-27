@@ -737,3 +737,29 @@ test('extract component parameter echoes after a line break', function () {
         $route('c.d', 1, 13),
     ]));
 });
+
+test('static access inside a binary expression does not create dynamic properties', function () {
+    $deprecations = [];
+
+    set_error_handler(function (int $errno, string $message) use (&$deprecations) {
+        $deprecations[] = $message;
+
+        return true;
+    }, E_DEPRECATED);
+
+    try {
+        (new DetectWalker(<<<'PHP'
+        <?php
+
+        if ($status === Status::Active) {
+            route('home');
+        }
+
+        $label = Status::class . ' label';
+        PHP))->walk();
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($deprecations)->toBe([]);
+});
